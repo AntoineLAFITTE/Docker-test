@@ -1,0 +1,25 @@
+services:
+  api:
+    build: ./api
+    container_name: api
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./api:/app
+      - /app/node_modules   # <— empêche l’écrasement de node_modules
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    container_name: web
+    user: "0:0"  # <- fix pour donner les permissions coté web
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:3000
+    volumes:
+      - ./web:/app
+      - /app/node_modules   # <— idem pour le front
+    depends_on:
+      - api
+    restart: unless-stopped
